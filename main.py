@@ -6,14 +6,25 @@ FastAPI 后端 + SQLite 数据库 + 单页面前端
 import uuid
 import time
 import os
+import hashlib
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from database import init_db, get_session, Record, Photo
+
+PASSWORD = "csysxd"
+TOKEN = hashlib.sha256(PASSWORD.encode()).hexdigest()
+
+
+def check_token(request: Request):
+    """验证请求中的 token，无效则返回 401"""
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer ") or auth[7:] != TOKEN:
+        raise HTTPException(status_code=401, detail="未登录或密码错误")
 
 
 @asynccontextmanager
@@ -27,15 +38,32 @@ app = FastAPI(lifespan=lifespan)
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-# 挂载静态文件目录（照片访问）
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 
 # ==================== API 路由 ====================
 
+@app.post("/api/login")
+def login(password: str = Form(...)):
+    """验证密码，返回 token"""
+    if password != PASSWORD:
+        raise HTTPException(status_code=401, detail="密码错误")
+    return {"token": TOKEN}
+
+
+@app.get("/api/check-login")
+def check_login(request: Request):
+    """检查 token 是否有效"""
+    check_token(request)
+    return {"ok": True}
+
+
+# ==================== API 路由 ====================
+
 @app.get("/api/records")
-def get_records():
+def get_records(request: Request):
     """获取所有记录，按 create_time 倒序"""
+    check_token(request)
     session = get_session()
     try:
         records = session.query(Record).order_by(Record.create_time.desc()).all()
@@ -45,8 +73,9 @@ def get_records():
 
 
 @app.post("/api/records")
-def create_record(content: str = Form(""), create_time: int = Form(None)):
+def create_record(request: Request, content: str = Form(""), create_time: int = Form(None)):
     """创建新记录"""
+    check_token(request)
     if create_time is None:
         create_time = int(time.time() * 1000)
     now = int(time.time() * 1000)
@@ -68,7 +97,8 @@ def create_record(content: str = Form(""), create_time: int = Form(None)):
 
 
 @app.post("/api/records/{record_id}/photos")
-async def add_photos(record_id: str, files: list[UploadFile] = File(...)):
+async def add_photos(record_id: str, request: Request, files: list[UploadFile] = File(...)):
+    check_token(request)
     """为记录添加照片"""
     session = get_session()
     try:
@@ -100,10 +130,12 @@ async def add_photos(record_id: str, files: list[UploadFile] = File(...)):
 @app.put("/api/records/{record_id}")
 def update_record(
     record_id: str,
+    request: Request,
     content: str = Form(None),
     create_time: int = Form(None),
 ):
     """更新记录（内容、日期时间）"""
+    check_token(request)
     session = get_session()
     try:
         record = session.query(Record).filter(Record.id == record_id).first()
@@ -124,8 +156,9 @@ def update_record(
 
 
 @app.delete("/api/records/{record_id}")
-def delete_record(record_id: str):
+def delete_record(record_id: str, request: Request):
     """删除记录及关联照片"""
+    check_token(request)
     session = get_session()
     try:
         record = session.query(Record).filter(Record.id == record_id).first()
@@ -148,8 +181,9 @@ def delete_record(record_id: str):
 
 
 @app.delete("/api/records/{record_id}/photos/{filename}")
-def delete_photo(record_id: str, filename: str):
+def delete_photo(record_id: str, filename: str, request: Request):
     """删除单张照片"""
+    check_token(request)
     session = get_session()
     try:
         photo = (
@@ -675,9 +709,62 @@ HTML = r"""<!DOCTYPE html>
             pointer-events: none;
         }
         .toast.show { opacity: 1; }
+
+        /* ===== 登录页 ===== */
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px 32px;
+            box-shadow: 0 8px 40px rgba(255,107,129,0.15);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        .login-card .lock-icon { font-size: 56px; margin-bottom: 16px; }
+        .login-card h2 { font-size: 22px; color: #FF6B81; margin-bottom: 6px; }
+        .login-card .hint { font-size: 13px; color: #bbb; margin-bottom: 24px; }
+        .login-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #FFD4DA;
+            border-radius: 14px;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 4px;
+            color: #333;
+            outline: none;
+            background: #FFF5F7;
+            transition: 0.2s;
+        }
+        .login-input:focus { border-color: #FF6B81; }
+        .login-error { color: #f44; font-size: 13px; margin-top: 10px; display: none; }
+        .login-error.show { display: block; }
     </style>
 </head>
 <body>
+
+<!-- ===== 登录页面 ===== -->
+<div id="loginPage" class="login-wrapper">
+    <div class="login-card">
+        <div class="lock-icon">🔐</div>
+        <h2>请输入密码</h2>
+        <p class="hint">密码保护，仅限两人之间的秘密</p>
+        <input type="password" id="passwordInput" class="login-input" placeholder="输入密码" maxlength="20"
+            onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="login-error" id="loginError">密码错误，请重试</div>
+        <button class="btn btn-primary" style="margin-top:18px;" onclick="doLogin()">💕 进入</button>
+    </div>
+</div>
+
+<!-- ===== 主界面（登录后显示） ===== -->
+<div id="mainApp" style="display:none;">
 
 <!-- 导航栏 -->
 <nav class="navbar">
@@ -748,10 +835,51 @@ HTML = r"""<!DOCTYPE html>
 <script>
 // ==================== 全局状态 ====================
 let records = [];
-let pendingPhotos = [];       // File[] 待上传的照片
-let pendingPreviewUrls = [];  // 预览 URL
-let editingRecordId = null;   // 正在编辑的记录 ID（详情页日期编辑）
+let pendingPhotos = [];
+let pendingPreviewUrls = [];
+let editingRecordId = null;
 let isSubmitting = false;
+let token = localStorage.getItem('journal_token') || '';
+
+// ==================== 登录 ====================
+function doLogin() {
+    const pw = document.getElementById('passwordInput').value;
+    if (!pw) return;
+
+    const formData = new FormData();
+    formData.append('password', pw);
+    fetch('/api/login', { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+            if (data.token) {
+                token = data.token;
+                localStorage.setItem('journal_token', token);
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('loginError').classList.remove('show');
+                document.getElementById('passwordInput').value = '';
+                loadRecords();
+            }
+        })
+        .catch(() => {
+            document.getElementById('loginError').classList.add('show');
+        });
+}
+
+// 检查是否已登录
+if (token) {
+    fetch('/api/check-login', { headers: { 'Authorization': 'Bearer ' + token } })
+        .then(res => {
+            if (res.ok) {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadRecords();
+            } else {
+                localStorage.removeItem('journal_token');
+                token = '';
+            }
+        });
+}
 
 // ==================== 工具函数 ====================
 function formatTime(ts) {
@@ -777,7 +905,14 @@ function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
 // ==================== API ====================
 async function api(path, options = {}) {
+    if (!options.headers) options.headers = {};
+    options.headers['Authorization'] = 'Bearer ' + token;
     const res = await fetch(path, options);
+    if (res.status === 401) {
+        localStorage.removeItem('journal_token');
+        location.reload();
+        throw new Error('登录已过期');
+    }
     if (!res.ok) {
         const err = await res.json().catch(() => ({ detail: '请求失败' }));
         throw new Error(err.detail || '请求失败');
@@ -1128,6 +1263,8 @@ document.addEventListener('keydown', e => {
 
 loadRecords();
 </script>
+
+</div> <!-- /mainApp -->
 </body>
 </html>"""
 
