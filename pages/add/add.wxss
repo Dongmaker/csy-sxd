@@ -1,0 +1,237 @@
+/**
+ * 添加记录页 样式
+ */
+
+/* ========== 页面头部 ========== */
+.page-header {
+  text-align: center;
+  padding: 40rpx 0 20rpx;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #FF6B81;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.page-desc {
+  font-size: 24rpx;
+  color: #BBBBBB;
+}
+
+/* ========== 分区 ========== */
+.section {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #F5F5F5;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.section-count {
+  font-size: 24rpx;
+  color: #AAAAAA;
+}
+
+.section-count.over {
+  color: #FF4444;
+  font-weight: 600;
+}
+
+/* ========== 照片网格 ========== */
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+/* 每张照片项 */
+.photo-item {
+  width: calc((100% - 32rpx) / 3);
+  aspect-ratio: 1;
+  border-radius: 12rpx;
+  overflow: hidden;
+  position: relative;
+  background: #F5F5F5;
+}
+
+.photo-thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 4rpx;
+  right: 4rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 24rpx;
+}
+
+.photo-remove:active {
+  background: rgba(255, 0, 0, 0.7);
+}
+
+/* 添加照片按钮 */
+.photo-add {
+  width: calc((100% - 32rpx) / 3);
+  aspect-ratio: 1;
+  border: 2rpx dashed #DDDDDD;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #FAFAFA;
+  transition: all 0.2s;
+}
+
+.photo-add:active {
+  background: #F0F0F0;
+  border-color: #FF6B81;
+}
+
+.add-icon {
+  font-size: 56rpx;
+  color: #CCCCCC;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 8rpx;
+}
+
+.add-text {
+  font-size: 22rpx;
+  color: #BBBBBB;
+}
+
+/* 拍照按钮 */
+.photo-actions {
+  margin-top: 20rpx;
+}
+
+.action-btn {
+  font-size: 26rpx !important;
+  color: #FF6B81 !important;
+  background: #FFF0F3 !important;
+  border: 2rpx solid #FFD4DA !important;
+  border-radius: 40rpx !important;
+  padding: 12rpx 0 !important;
+  text-align: center !important;
+}
+
+/* ========== 日期时间选择 ========== */
+.datetime-picker-row {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.datetime-item {
+  flex: 1;
+  background: #FFF5F7;
+  border: 2rpx solid #FFD4DA;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.datetime-item:active {
+  background: #FFE8EC;
+  border-color: #FF6B81;
+}
+
+.datetime-label {
+  display: block;
+  font-size: 22rpx;
+  color: #AAAAAA;
+  margin-bottom: 8rpx;
+}
+
+.datetime-value {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #FF6B81;
+}
+
+.datetime-preview {
+  text-align: center;
+  padding: 16rpx 0 0;
+}
+
+.datetime-preview-text {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* ========== 留言编辑区 ========== */
+.content-editor {
+  min-height: 300rpx;
+}
+
+.content-textarea {
+  width: 100%;
+  min-height: 300rpx;
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: #333333;
+  padding: 0;
+}
+
+/* ========== 底部操作 ========== */
+.footer-actions {
+  padding: 20rpx 0 50rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.submit-btn {
+  width: 80%;
+  padding: 28rpx 0 !important;
+  font-size: 34rpx !important;
+  letter-spacing: 4rpx;
+}
+
+.submit-btn.disabled {
+  background: #CCCCCC;
+  box-shadow: none;
+}
+
+.btn-reset {
+  margin-top: 24rpx;
+  font-size: 26rpx !important;
+  color: #BBBBBB !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 12rpx 0 !important;
+}
+
+.btn-reset::after {
+  border: none;
+}

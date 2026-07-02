@@ -1,0 +1,269 @@
+/**
+ * 首页 - 时光轴 样式
+ */
+
+/* ========== 页面头部 ========== */
+.header {
+  text-align: center;
+  padding: 40rpx 0 30rpx;
+}
+
+.header-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #FF6B81;
+  margin-bottom: 10rpx;
+}
+
+.header-subtitle {
+  font-size: 26rpx;
+  color: #BBBBBB;
+}
+
+/* ========== 加载状态 ========== */
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #FFE0E5;
+  border-top-color: #FF6B81;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-spinner.small {
+  width: 28rpx;
+  height: 28rpx;
+  border-width: 3rpx;
+  margin-right: 12rpx;
+}
+
+.loading-text {
+  margin-top: 16rpx;
+  color: #999999;
+  font-size: 26rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========== 空状态 ========== */
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  color: #666666;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #AAAAAA;
+  text-align: center;
+  line-height: 1.8;
+  margin-bottom: 40rpx;
+  white-space: pre-line;
+}
+
+.empty-btn {
+  width: 240rpx;
+}
+
+/* ========== 时间轴布局 ========== */
+.timeline {
+  padding: 0 10rpx;
+}
+
+/* ========== 单条时间轴项 ========== */
+.timeline-item {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.timeline-item:last-child .timeline-line {
+  /* 最后一项不显示竖线 */
+  display: none;
+}
+
+/* ========== 左侧：日期 + 时间轴 ========== */
+.timeline-left {
+  width: 100rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* 日期标签 */
+.timeline-date {
+  background: #FF6B81;
+  border-radius: 12rpx;
+  padding: 8rpx 0;
+  width: 80rpx;
+  text-align: center;
+  color: #FFFFFF;
+  margin-bottom: 12rpx;
+}
+
+.date-month {
+  display: block;
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+
+.date-day {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 时间轴竖线 */
+.timeline-line {
+  flex: 1;
+  width: 4rpx;
+  background: #FFD4DA;
+  position: relative;
+  min-height: 60rpx;
+}
+
+/* 时间轴圆点 */
+.timeline-dot {
+  position: absolute;
+  top: 12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16rpx;
+  height: 16rpx;
+  background: #FFB8C6;
+  border-radius: 50%;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 0 0 3rpx #FFD4DA;
+}
+
+.timeline-dot.first {
+  background: #FF6B81;
+  box-shadow: 0 0 0 3rpx #FF6B81;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3rpx rgba(255, 107, 129, 0.3); }
+  50% { box-shadow: 0 0 0 12rpx rgba(255, 107, 129, 0.1); }
+}
+
+/* ========== 右侧：内容卡片 ========== */
+.timeline-right {
+  flex: 1;
+  padding: 0 0 30rpx 20rpx;
+  min-height: 120rpx;
+}
+
+.timeline-card {
+  border: 1rpx solid #F5F5F5;
+  transition: all 0.2s ease;
+}
+
+.timeline-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.first-card {
+  border-left: 6rpx solid #FF6B81;
+}
+
+/* ========== 照片预览 ========== */
+.card-photo {
+  position: relative;
+  width: 100%;
+  height: 320rpx;
+  overflow: hidden;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  background: #F5F5F5;
+}
+
+.photo-count {
+  position: absolute;
+  right: 16rpx;
+  bottom: 16rpx;
+  background: rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+/* ========== 留言预览 ========== */
+.card-body {
+  padding: 24rpx;
+}
+
+.card-content {
+  font-size: 28rpx;
+  color: #444444;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* ========== 底部信息栏 ========== */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24rpx 24rpx;
+}
+
+.card-time {
+  font-size: 24rpx;
+  color: #BBBBBB;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+}
+
+.action-btn {
+  padding: 6rpx 12rpx;
+  font-size: 28rpx;
+}
+
+.delete-btn {
+  opacity: 0.6;
+}
+
+.delete-btn:active {
+  opacity: 1;
+}
+
+/* ========== 底部状态 ========== */
+.timeline-bottom {
+  padding: 20rpx 0 40rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  font-size: 24rpx;
+}
+
+.no-more {
+  color: #CCCCCC;
+  font-size: 24rpx;
+}

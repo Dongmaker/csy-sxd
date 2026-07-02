@@ -1,0 +1,112 @@
+<!--
+  首页 - 时光轴
+  功能：以时间轴形式展示所有生活记录
+  视觉：左侧时间线 + 右侧内容卡片的布局
+-->
+<view class="container">
+
+  <!-- ========== 页面标题栏 ========== -->
+  <view class="header">
+    <view class="header-title">💕 我们的时光</view>
+    <view class="header-subtitle">记录每一个值得纪念的瞬间</view>
+  </view>
+
+  <!-- ========== 加载中状态 ========== -->
+  <view wx:if="{{loading && records.length === 0}}" class="loading-wrapper">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- ========== 空状态 ========== -->
+  <view wx:if="{{!loading && isEmpty}}" class="empty-state">
+    <view class="empty-icon">📸</view>
+    <view class="empty-title">还没有记录哦~</view>
+    <view class="empty-desc">点击底部「记录」按钮\n写下你们的第一条甜蜜记录吧</view>
+    <button class="btn-primary empty-btn" bindtap="goToAdd">开始记录</button>
+  </view>
+
+  <!-- ========== 时间轴列表 ========== -->
+  <view wx:if="{{!isEmpty}}" class="timeline">
+
+    <!-- 循环渲染每条记录 -->
+    <view
+      wx:for="{{records}}"
+      wx:key="_id"
+      class="timeline-item"
+      data-id="{{item._id}}"
+      data-index="{{index}}"
+    >
+
+      <!-- 左侧时间线 -->
+      <view class="timeline-left">
+        <!-- 日期显示 -->
+        <view class="timeline-date">
+          <text class="date-month">{{item.formattedDate.month}}</text>
+          <text class="date-day">{{item.formattedDate.day}}</text>
+        </view>
+        <!-- 时间轴竖线 + 圆点 -->
+        <view class="timeline-line">
+          <view class="timeline-dot {{index === 0 ? 'first' : ''}}"></view>
+        </view>
+      </view>
+
+      <!-- 右侧内容卡片 -->
+      <view class="timeline-right">
+        <view
+          class="card timeline-card {{index === 0 ? 'first-card' : ''}}"
+          bindtap="goToDetail"
+          data-id="{{item._id}}"
+        >
+          <!-- 照片预览 - 显示第一张 -->
+          <view wx:if="{{item.photos && item.photos.length > 0}}" class="card-photo">
+            <image
+              src="{{item.photos[0]}}"
+              mode="aspectFill"
+              class="card-image"
+              lazy-load="{{true}}"
+            />
+            <!-- 多张照片标记 -->
+            <view wx:if="{{item.photos.length > 1}}" class="photo-count">
+              <text>{{item.photos.length}}张</text>
+            </view>
+          </view>
+
+          <!-- 留言内容预览 -->
+          <view class="card-body">
+            <text class="card-content">{{item.contentPreview || '（无留言）'}}</text>
+          </view>
+
+          <!-- 底部信息栏 -->
+          <view class="card-footer">
+            <text class="card-time">{{item.formattedTime.full}}</text>
+            <view class="card-actions">
+              <!-- 删除按钮 -->
+              <view
+                class="action-btn delete-btn"
+                catchtap="deleteRecord"
+                data-id="{{item._id}}"
+                data-index="{{index}}"
+              >
+                <text>🗑️</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+    </view>
+
+    <!-- ========== 底部加载状态 ========== -->
+    <view class="timeline-bottom">
+      <view wx:if="{{loading}}" class="loading-more">
+        <view class="loading-spinner small"></view>
+        <text>加载更多...</text>
+      </view>
+      <view wx:elif="{{!hasMore && records.length > 0}}" class="no-more">
+        <text>—— 已经到底啦 ——</text>
+      </view>
+    </view>
+
+  </view>
+
+</view>

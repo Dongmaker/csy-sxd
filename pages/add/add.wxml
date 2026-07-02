@@ -1,0 +1,130 @@
+<!--
+  添加记录页
+  功能：上传照片（最多9张）+ 编辑留言 + 提交保存
+-->
+<view class="container">
+
+  <!-- ========== 页面标题 ========== -->
+  <view class="page-header">
+    <text class="page-title">📝 记录美好瞬间</text>
+    <text class="page-desc">用照片和文字记录属于你们的每一刻</text>
+  </view>
+
+  <!-- ========== 照片上传区域 ========== -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">📷 照片</text>
+      <text class="section-count">{{photos.length}}/{{maxPhotos}}</text>
+    </view>
+
+    <view class="photo-grid">
+      <!-- 已选照片预览 -->
+      <view
+        wx:for="{{photos}}"
+        wx:key="path"
+        class="photo-item"
+        data-index="{{index}}"
+      >
+        <image
+          src="{{item.path}}"
+          mode="aspectFill"
+          class="photo-thumb"
+          bindtap="previewPhoto"
+          data-index="{{index}}"
+        />
+        <!-- 删除按钮 -->
+        <view class="photo-remove" catchtap="removePhoto" data-index="{{index}}">
+          <text>✕</text>
+        </view>
+      </view>
+
+      <!-- 添加照片按钮 - 未满9张时显示 -->
+      <view
+        wx:if="{{photos.length < maxPhotos}}"
+        class="photo-add"
+        bindtap="choosePhotos"
+      >
+        <view class="add-icon">+</view>
+        <text class="add-text">添加照片</text>
+      </view>
+    </view>
+
+    <!-- 拍照快捷入口 -->
+    <view wx:if="{{photos.length < maxPhotos}}" class="photo-actions">
+      <button class="action-btn camera-btn" bindtap="choosePhotos">
+        <text>📸 拍照 / 选图</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- ========== 日期时间选择区域 ========== -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">📅 日期时间</text>
+    </view>
+
+    <view class="datetime-picker-row">
+      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="datetime-item">
+          <text class="datetime-label">日期</text>
+          <text class="datetime-value">{{selectedDate}}</text>
+        </view>
+      </picker>
+
+      <picker mode="time" value="{{selectedTime}}" bindchange="onTimeChange">
+        <view class="datetime-item">
+          <text class="datetime-label">时间</text>
+          <text class="datetime-value">{{selectedTime}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="datetime-preview">
+      <text class="datetime-preview-text">{{displayDate}}</text>
+    </view>
+  </view>
+
+  <!-- ========== 留言编辑区域 ========== -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">💬 留言</text>
+      <text class="section-count {{contentLength > maxContentLength ? 'over' : ''}}">
+        {{contentLength}}/{{maxContentLength}}
+      </text>
+    </view>
+
+    <view class="content-editor">
+      <textarea
+        class="content-textarea"
+        value="{{content}}"
+        placeholder="写下你想说的话...&#10;&#10;今天一起去了哪里？&#10;有什么特别的心情？&#10;想对TA说什么？"
+        placeholder-style="color: #CCCCCC; font-size: 28rpx;"
+        maxlength="{{maxContentLength}}"
+        auto-height="{{true}}"
+        bindinput="onContentInput"
+        show-confirm-bar="{{false}}"
+        adjust-position="{{true}}"
+      />
+    </view>
+  </view>
+
+  <!-- ========== 底部操作栏 ========== -->
+  <view class="footer-actions">
+    <button
+      class="btn-primary submit-btn {{isSubmitting ? 'disabled' : ''}}"
+      bindtap="submitRecord"
+      disabled="{{isSubmitting}}"
+    >
+      {{isSubmitting ? '保存中...' : '💕 保存记录'}}
+    </button>
+
+    <button
+      wx:if="{{photos.length > 0 || content.length > 0}}"
+      class="btn-reset"
+      bindtap="resetForm"
+    >
+      清空重写
+    </button>
+  </view>
+
+</view>

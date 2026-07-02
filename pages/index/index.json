@@ -1,0 +1,7 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "我们的时光",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#FFF5F7",
+  "backgroundTextStyle": "dark"
+}

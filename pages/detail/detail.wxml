@@ -1,0 +1,118 @@
+<!--
+  记录详情页
+  功能：查看完整记录内容、全屏浏览照片、删除记录
+-->
+<view class="container">
+
+  <!-- ========== 加载中 ========== -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- ========== 记录不存在 ========== -->
+  <view wx:elif="{{!record}}" class="empty-state">
+    <view class="empty-icon">😕</view>
+    <text class="empty-title">记录不存在或已被删除</text>
+  </view>
+
+  <!-- ========== 记录内容 ========== -->
+  <view wx:else class="detail-content">
+
+    <!-- 顶部日期卡片 -->
+    <view class="date-card">
+      <view class="date-weekday">{{record.formattedDate.weekday}}</view>
+      <view class="date-main">
+        <text class="date-month">{{record.formattedDate.month}}月</text>
+        <text class="date-day">{{record.formattedDate.day}}</text>
+        <text class="date-separator">/</text>
+        <text class="date-year">{{record.formattedDate.year}}</text>
+      </view>
+      <view class="date-time">{{record.formattedTime.full}}</view>
+      <view class="date-edit-btn" bindtap="onToggleDateEdit">
+        <text>{{editingDate ? '取消' : '✎ 修改日期'}}</text>
+      </view>
+    </view>
+
+    <!-- 日期编辑面板 -->
+    <view wx:if="{{editingDate}}" class="date-edit-panel">
+      <view class="datetime-picker-row">
+        <picker mode="date" value="{{editDate}}" bindchange="onEditDateChange">
+          <view class="datetime-item">
+            <text class="datetime-label">日期</text>
+            <text class="datetime-value">{{editDate}}</text>
+          </view>
+        </picker>
+
+        <picker mode="time" value="{{editTime}}" bindchange="onEditTimeChange">
+          <view class="datetime-item">
+            <text class="datetime-label">时间</text>
+            <text class="datetime-value">{{editTime}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="date-edit-actions">
+        <button class="btn-primary save-date-btn" bindtap="onSaveDate">💾 保存日期</button>
+      </view>
+    </view>
+
+    <!-- ========== 照片区域 ========== -->
+    <view wx:if="{{record.photos && record.photos.length > 0}}" class="photos-section">
+
+      <!-- 单张照片：全宽显示 -->
+      <view wx:if="{{record.photos.length === 1}}" class="photo-single">
+        <image
+          src="{{record.photos[0]}}"
+          mode="widthFix"
+          class="photo-full"
+          bindtap="previewPhoto"
+          data-index="0"
+        />
+      </view>
+
+      <!-- 多张照片：网格布局 -->
+      <view wx:else class="photo-grid">
+        <view
+          wx:for="{{record.photos}}"
+          wx:key="*this"
+          class="photo-grid-item"
+          bindtap="previewPhoto"
+          data-index="{{index}}"
+        >
+          <image
+            src="{{item}}"
+            mode="aspectFill"
+            class="photo-grid-img"
+            lazy-load="{{true}}"
+          />
+        </view>
+      </view>
+
+      <!-- 照片数量提示 -->
+      <view class="photo-tip">共 {{record.photos.length}} 张照片，点击可查看大图</view>
+    </view>
+
+    <!-- ========== 留言内容 ========== -->
+    <view wx:if="{{record.content}}" class="content-section">
+      <view class="section-label">💬 留言</view>
+      <view class="content-card">
+        <text class="content-text" user-select="{{true}}">{{record.content}}</text>
+      </view>
+
+      <!-- 复制按钮 -->
+      <view class="content-actions">
+        <button class="action-btn copy-btn" bindtap="copyContent">📋 复制文字</button>
+      </view>
+    </view>
+
+    <!-- ========== 底部操作 ========== -->
+    <view class="detail-footer">
+      <button class="btn-primary delete-record-btn" bindtap="deleteRecord">
+        🗑️ 删除记录
+      </button>
+    </view>
+
+  </view>
+
+</view>

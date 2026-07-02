@@ -1,0 +1,14 @@
+[Unit]
+Description=情侣生活记录 Journal App
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/journal
+ExecStart=/opt/journal/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
